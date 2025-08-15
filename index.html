@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title> Unsplash Clone</title>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family:fantasy ; margin: 0; background: #8ECAE6; }
+  /* Navbar */
+  nav { background: #3A5A40; color: #FEFAE0; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+  nav h1 { margin: 0; font-size: 20px; }
+  nav ul { list-style: none; display: flex; margin: 0; padding: 0; }
+  nav li { margin-left: 20px; }
+  nav a { color: white; text-decoration: none; font-size: 16px; }
+  nav a:hover { text-decoration: underline; }
+
+  header { text-align: center; padding: 30px 20px; }
+  form.search { display: flex; justify-content: center; margin: 20px;  }
+  form.search input { padding: 10px; width: 300px; border: 1px solid #ccc; border-radius: 4px 0 0 4px; }
+  form.search button { padding: 10px; border: none; background: #0073ff; color: white; border-radius: 0 4px 4px 0; cursor: pointer; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; padding: 20px; }
+  .gallery img { width: 100%; border-radius: 6px; object-fit: cover; }
+  section.contact { background: #fff; padding: 20px; margin: 20px; border-radius: 6px; }
+  section.contact h2 { margin-top: 0; }
+  section.contact form { display: grid; gap: 10px; }
+  section.contact input, section.contact textarea { padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 95%; }
+  section.contact button { padding: 10px; background: #0073ff; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <h1>RCKT</h1>
+  <ul>
+    <li><a href="#top">Home</a></li>
+    <li><a href="#contact">Contact Us</a></li>
+  </ul>
+</nav>
+
+<!-- Header -->
+<header id="top">
+  <h2>Search free high-resolution photos</h2>
+</header>
+
+<!-- Search Form -->
+<form class="search" id="searchForm">
+  <input type="text" id="query" placeholder="Search photos..." required />
+  <button type="submit">Search</button>
+</form>
+
+<!-- Gallery -->
+<div class="gallery" id="gallery"></div>
+
+<!-- Contact Section -->
+<section class="contact" id="contact">
+  <h2>Contact Us</h2>
+  <form action="YOUR_FORMSPREE_ENDPOINT" method="POST">
+    <input type="text" name="name" placeholder="Your Name" required />
+    <input type="email" name="_replyto" placeholder="Your Email" required />
+    <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+    <button type="submit">Send Message</button>
+  </form>
+</section>
+
+<script>
+const ACCESS_KEY = "2Ec555sbPuPkoaiBnzeHT4xMgtq7NZR3JR7TEGLvqU8"; // replace with your key
+const form = document.getElementById("searchForm");
+const gallery = document.getElementById("gallery");
+
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const query = document.getElementById("query").value.trim();
+  if (!query) return;
+
+  gallery.innerHTML = "<p>Loading...</p>";
+
+  try {
+    const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12&client_id=${ACCESS_KEY}`);
+    const data = await res.json();
+    if (data.results.length === 0) {
+      gallery.innerHTML = "<p>No results found.</p>";
+      return;
+    }
+    gallery.innerHTML = data.results.map(photo => `
+      <a href="${photo.links.html}" target="_blank">
+        <img src="${photo.urls.small}" alt="${photo.alt_description || 'Photo'}" />
+      </a>
+    `).join("");
+  } catch (err) {
+    gallery.innerHTML = "<p>Error fetching photos.</p>";
+    console.error(err);
+  }
+});
+</script>
+
+</body>
+</html>
